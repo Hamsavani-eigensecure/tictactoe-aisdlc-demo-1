@@ -1,0 +1,41 @@
+@page "/"
+@using TicTacToe
+
+<PageTitle>Tic Tac Toe</PageTitle>
+
+<main class="ttt">
+    <h1>Tic Tac Toe</h1>
+
+    <p class="status" role="status" aria-live="polite">@StatusText</p>
+
+    <div class="board">
+        @for (var square = 1; square <= 9; square++)
+        {
+            var s = square;
+            var mark = _game.GetSquare(s);
+            <button type="button"
+                    class="square @(mark?.ToString().ToLowerInvariant())"
+                    aria-label="@($"Square {s}: {mark?.ToString() ?? "empty"}")"
+                    @onclick="() => _game.Play(s)">
+                @mark
+            </button>
+        }
+    </div>
+
+    <button type="button" class="new-game" @onclick="NewGame">New game</button>
+</main>
+
+@code {
+    // All rules live in TicTacToe.Core's Game. This page only shows its state and passes clicks
+    // to Game.Play, which ignores taken squares and moves after the game is over.
+    private Game _game = new();
+
+    private string StatusText => _game.Status switch
+    {
+        GameStatus.Won => $"Player {_game.Winner} wins!",
+        GameStatus.Draw => "It's a draw!",
+        _ => $"Player {_game.CurrentPlayer}'s turn",
+    };
+
+    private void NewGame() => _game = new Game();
+}
