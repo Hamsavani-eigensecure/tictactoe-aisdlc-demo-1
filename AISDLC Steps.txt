@@ -1,0 +1,133 @@
+Step 1:
+
+make a tic tac toe game in c# console
+
+I want to give this idea to Claude Code to build. Before writing
+anything, act as a business analyst:
+
+1. Ask me up to 6 numbered questions about anything unclear
+   (rules, input, edge cases, errors, testing, tech stack).
+2. Wait for my answers.
+3. Then write two files for me:
+   - SPEC.md: what to build. Numbered rules (R1, R2...) that can
+     each be proven by a test, the console behaviour, and what is
+     out of scope.
+   - CLAUDE.md: how to build it. Tech stack, project layout,
+     commands to build and test, coding rules, git rules, and what
+     Claude must never do.
+Keep both short and specific. No database, no files, no UI
+framework: console only.
+
+step 2: SAVE THE FILES 
+
+----What folder are you in, and are git and gh available?
+
+Step 3: Create a repo and Push
+
+Read CLAUDE.md. Then, using git and gh:
+1. git init with the branch named main
+2. Run dotnet new gitignore
+3. Commit SPEC.md, CLAUDE.md and .gitignore with the message
+   "docs: add spec and project rules"
+4. Create a PUBLIC GitHub repo named tictactoe-aisdlc-demo from
+   this folder and push main
+Don't create any projects yet. Tell me the repo URL.
+
+step 4:Plan and design
+
+Read SPEC.md and CLAUDE.md. Propose the design:
+- the solution and project layout
+- the classes and their public methods
+- the list of xUnit tests you will write, each mapped to a rule
+  (R1, R2...)
+- the order you will build in
+Keep the game logic separate from Console so it can be tested.
+
+step 5: tests
+
+step 6: Push the code and merge to main
+
+Step 7: CI, the automatic test check on GitHub 
+
+Create a branch feature/ci from main. Add a GitHub Actions workflow
+at .github/workflows/ci.yml that runs on every push and pull request:
+set up .NET using global.json, restore, build, and run dotnet test.
+Commit it, push the branch and open a pull request to main.
+Do NOT merge. Give me the PR link.
+
+step 8: Create the release with a downloadable .exe
+
+Switch to main and pull. Run dotnet test. Then publish the console app
+as a single self-contained Windows exe:
+dotnet publish src/TicTacToe -c Release -r win-x64 --self-contained
+-p:PublishSingleFile=true -o publish/win-x64
+Zip publish/win-x64 as TicTacToe-v1.0.0-win-x64.zip (don't commit
+it). Create a GitHub release v1.0.0 with gh, with short release
+notes from the merged PRs, and attach the zip. Then delete the
+merged branches feature/game and feature/ci, locally and on GitHub.
+Give me the release link.
+
+step 9: 
+
+Create a branch feature/web from main.
+1. Move Board.cs (with the Player enum) into a new class library
+   src/TicTacToe.Core (net10.0). The console app and the tests
+   reference it. Don't change any behaviour; all existing tests
+   must still pass.
+2. Add a Blazor WebAssembly standalone app src/TicTacToe.Web
+   (net10.0) that references TicTacToe.Core. One page: a clickable
+   3x3 board, "Player X's turn" / "Player O's turn", the win or
+   draw message, and a New game button. All rules come from Board;
+   no game logic in the page. Clicking a taken square does nothing.
+3. Add wwwroot/staticwebapp.config.json with a navigationFallback
+   to /index.html.
+4. Add both projects to the solution. Run dotnet build and
+   dotnet test. Commit. Don't push yet.
+
+step 10:Install the Azure CLI and sign in
+
+Check whether the Azure CLI (az) is installed. If not, install it
+with: winget install -e --id Microsoft.AzureCLI
+Then run az login so I can sign in in my browser, and show my
+subscriptions with: az account list -o table
+Don't create anything yet.
+
+step 11: Create the Static Web App and store the key
+
+Using az and gh:
+1. Use the subscription EigenSecure-Testing1. Register the
+   Microsoft.Web resource provider if it isn't registered yet.
+2. Create the resource group rg-tictactoe-demo-aisdlc in eastasia.
+3. Create an Azure Static Web App named tictactoe-demo-aisdlc in that
+   group: sku Free, location eastasia, no GitHub link (we deploy
+   from our own pipeline).
+4. Get its deployment token and pipe it straight into
+   gh secret set AZURE_STATIC_WEB_APPS_API_TOKEN for this repo.
+   Never print the token, never write it to a file, never show
+   it in the chat.
+5. Show me the app's default URL.
+Ask me before each command that creates something.
+
+step 12: 
+
+Using az and gh:
+1. Get the deployment token of Static Web App tictactoe-aisdlc-demo
+   (rg-tictactoe-demo-aisdlc) and pipe it straight into gh secret set
+   AZURE_STATIC_WEB_APPS_API_TOKEN. Never print it or save it.
+2. Update .github/workflows/ci.yml: keep build-test, add a deploy
+   job (needs build-test, only on push to main) that publishes
+   src/TicTacToe.Web and uploads publish/wwwroot with
+   Azure/static-web-apps-deploy@v1 using that secret.
+3. Commit on feature/web, push, open a PR to main. Don’t merge.
+   Tell me when build-test is green.
+
+step 13: 
+
+Merge the PR with a merge
+commit. Watch the run on
+main until build-test and
+deploy finish. Check the
+Azure URL returns 200 and
+give me the live link.
+
+
